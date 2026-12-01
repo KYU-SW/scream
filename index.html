@@ -1,0 +1,3947 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  >
+
+  <title>하루결 건강 체크인</title>
+
+  <style>
+    :root {
+      --green: #159765;
+      --green-dark: #0e704a;
+      --green-light: #39c98c;
+      --green-soft: #e9f8f0;
+      --background: #f3f7f4;
+      --surface: #ffffff;
+      --surface-soft: #f8fbf9;
+      --text: #17231c;
+      --muted: #6d7a72;
+      --line: #dde7e0;
+      --warning-bg: #fff7e6;
+      --warning-text: #775019;
+      --danger-bg: #fff0f0;
+      --danger-text: #a63f47;
+      --blue-bg: #edf5ff;
+      --blue-text: #315d8a;
+      --shadow: 0 18px 50px rgba(24, 70, 45, 0.1);
+      --radius: 25px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(
+          circle at 10% 0%,
+          rgba(67, 201, 140, 0.22),
+          transparent 420px
+        ),
+        radial-gradient(
+          circle at 100% 10%,
+          rgba(95, 155, 225, 0.14),
+          transparent 380px
+        ),
+        var(--background);
+      font-family:
+        Arial,
+        "Noto Sans KR",
+        sans-serif;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    select:focus-visible,
+    a:focus-visible {
+      outline: 3px solid rgba(21, 151, 101, 0.25);
+      outline-offset: 3px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 22px 18px 110px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      display: grid;
+      place-items: center;
+      width: 52px;
+      height: 52px;
+      border-radius: 17px;
+      color: white;
+      background: linear-gradient(
+        135deg,
+        var(--green-light),
+        var(--green)
+      );
+      box-shadow: 0 12px 26px rgba(21, 151, 101, 0.25);
+      font-size: 25px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      color: var(--green-dark);
+      font-size: 26px;
+      letter-spacing: -0.04em;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .date-label {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: bold;
+      text-align: right;
+    }
+
+    .page {
+      display: none;
+      animation: pageFade 0.22s ease;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    @keyframes pageFade {
+      from {
+        opacity: 0;
+        transform: translateY(5px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card {
+      padding: 26px;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 32px;
+    }
+
+    .hero::after {
+      position: absolute;
+      right: -40px;
+      bottom: -100px;
+      width: 250px;
+      height: 250px;
+      border-radius: 50%;
+      background: rgba(60, 198, 132, 0.12);
+      content: "";
+    }
+
+    .eyebrow {
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+    }
+
+    .hero h2 {
+      max-width: 670px;
+      margin: 10px 0 12px;
+      font-size: clamp(29px, 5vw, 44px);
+      letter-spacing: -0.05em;
+      line-height: 1.16;
+    }
+
+    .hero p {
+      max-width: 650px;
+      margin: 0 0 23px;
+      color: var(--muted);
+      line-height: 1.75;
+    }
+
+    .button {
+      position: relative;
+      z-index: 1;
+      min-height: 48px;
+      padding: 0 20px;
+      border: 0;
+      border-radius: 14px;
+      color: white;
+      background: var(--green);
+      box-shadow: 0 10px 24px rgba(21, 151, 101, 0.2);
+      font-weight: 900;
+    }
+
+    .button:hover {
+      background: var(--green-dark);
+      transform: translateY(-1px);
+    }
+
+    .button.full {
+      width: 100%;
+    }
+
+    .secondary-button {
+      min-height: 46px;
+      padding: 0 18px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      color: var(--green-dark);
+      background: white;
+      font-weight: 900;
+    }
+
+    .danger-button {
+      min-height: 43px;
+      padding: 0 15px;
+      border: 0;
+      border-radius: 13px;
+      color: var(--danger-text);
+      background: var(--danger-bg);
+      font-weight: bold;
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .section-heading {
+      margin-bottom: 20px;
+    }
+
+    .section-heading h2 {
+      margin: 6px 0 8px;
+      font-size: 32px;
+      letter-spacing: -0.04em;
+    }
+
+    .section-heading p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .callout {
+      padding: 17px;
+      border: 1px solid #cfe7d9;
+      border-radius: 17px;
+      color: #295e42;
+      background: var(--green-soft);
+      line-height: 1.7;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat {
+      padding: 17px 10px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface-soft);
+      text-align: center;
+    }
+
+    .stat strong {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--green-dark);
+      font-size: 22px;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: bold;
+    }
+
+    .score-ring {
+      display: grid;
+      place-items: center;
+      width: 150px;
+      height: 150px;
+      margin: 7px auto;
+      border: 13px solid var(--green-soft);
+      border-radius: 50%;
+      color: var(--green-dark);
+      background: white;
+    }
+
+    .score-ring strong {
+      display: block;
+      font-size: 40px;
+      line-height: 1;
+      text-align: center;
+    }
+
+    .score-ring span {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+    }
+
+    .field {
+      display: block;
+      color: #35433a;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      margin-top: 7px;
+      padding: 13px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      color: var(--text);
+      background: #fbfdfc;
+    }
+
+    .field textarea {
+      min-height: 90px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .check-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin-top: 8px;
+    }
+
+    .check-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: white;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .check-chip input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--green);
+    }
+
+    .survey-card {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .progress {
+      height: 9px;
+      margin-bottom: 24px;
+      overflow: hidden;
+      border-radius: 100px;
+      background: #e5ece8;
+    }
+
+    .progress-bar {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(
+        90deg,
+        var(--green),
+        #68d6a5
+      );
+      transition: width 0.25s ease;
+    }
+
+    .step-text {
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .question-title {
+      margin: 9px 0 22px;
+      font-size: 27px;
+      letter-spacing: -0.035em;
+    }
+
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 11px;
+    }
+
+    .option {
+      min-height: 75px;
+      padding: 16px;
+      border: 2px solid transparent;
+      border-radius: 16px;
+      color: var(--text);
+      background: #f2f7f4;
+      font-weight: 900;
+      text-align: left;
+      transition: 0.17s ease;
+    }
+
+    .option:hover {
+      border-color: #9bd4b8;
+      background: var(--green-soft);
+      transform: translateY(-1px);
+    }
+
+    .option small {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-weight: normal;
+    }
+
+    .range-value {
+      display: block;
+      margin: 18px 0;
+      color: var(--green);
+      font-size: 38px;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--green);
+    }
+
+    .symptom-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+    }
+
+    .symptom-button {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      color: var(--muted);
+      background: white;
+      font-weight: bold;
+    }
+
+    .symptom-button.selected {
+      color: white;
+      border-color: var(--green);
+      background: var(--green);
+    }
+
+    .survey-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 23px;
+    }
+
+    .results-layout {
+      display: grid;
+      grid-template-columns: 0.7fr 1.3fr;
+      gap: 16px;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 13px;
+    }
+
+    .result-card {
+      padding: 19px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--surface-soft);
+    }
+
+    .result-card h3 {
+      margin: 0 0 8px;
+    }
+
+    .result-card p {
+      margin: 7px 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .result-card ul {
+      padding-left: 20px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 6px 9px;
+      border-radius: 100px;
+      color: #496056;
+      background: #ebf1ed;
+      font-size: 11px;
+      font-weight: bold;
+    }
+
+    .tag.danger {
+      color: var(--danger-text);
+      background: var(--danger-bg);
+    }
+
+    .tag.safe {
+      color: var(--green-dark);
+      background: var(--green-soft);
+    }
+
+    .result-link {
+      display: inline-block;
+      margin-top: 8px;
+      color: var(--green-dark);
+      font-size: 13px;
+      font-weight: 900;
+      text-decoration: none;
+    }
+
+    .ai-note {
+      margin-top: 17px;
+      padding: 17px;
+      border-radius: 17px;
+      color: var(--warning-text);
+      background: var(--warning-bg);
+      line-height: 1.7;
+    }
+
+    .safety {
+      margin-top: 14px;
+      padding: 15px;
+      border-radius: 16px;
+      color: var(--danger-text);
+      background: var(--danger-bg);
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    .record-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .record-item {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      background: var(--surface-soft);
+    }
+
+    .record-item strong {
+      display: block;
+      margin-bottom: 7px;
+    }
+
+    .record-item p {
+      margin: 5px 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .empty {
+      padding: 30px 15px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.7;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      right: 12px;
+      bottom: 12px;
+      left: 12px;
+      z-index: 20;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      width: min(590px, calc(100% - 24px));
+      margin: auto;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: 0 15px 40px rgba(20, 50, 34, 0.16);
+      backdrop-filter: blur(15px);
+    }
+
+    .nav-button {
+      padding: 10px 5px;
+      border: 0;
+      border-radius: 15px;
+      color: #8a958e;
+      background: transparent;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .nav-button span {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 19px;
+    }
+
+    .nav-button.active {
+      color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 97px;
+      left: 50%;
+      z-index: 30;
+      padding: 12px 17px;
+      border-radius: 13px;
+      color: white;
+      background: #17231c;
+      box-shadow: var(--shadow);
+      font-size: 13px;
+      font-weight: bold;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 12px);
+      transition: 0.22s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @media (max-width: 760px) {
+      .dashboard-grid,
+      .results-layout,
+      .result-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .profile-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .field.full {
+        grid-column: auto;
+      }
+
+      .check-grid,
+      .symptom-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .app-shell {
+        padding: 16px 13px 105px;
+      }
+
+      .date-label {
+        display: none;
+      }
+
+      .card,
+      .hero {
+        padding: 20px;
+      }
+
+      .option-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stat-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .question-title {
+        font-size: 23px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">🌿</div>
+
+        <div>
+          <h1>하루결</h1>
+          <p>오늘을 돌보는 작은 습관</p>
+        </div>
+      </div>
+
+      <div
+        class="date-label"
+        id="dateLabel"
+      ></div>
+    </header>
+
+    <section
+      class="page active"
+      id="pageHome"
+    >
+      <div class="card hero">
+        <span class="eyebrow">
+          DAILY WELLNESS CHECK
+        </span>
+
+        <h2 id="homeTitle">
+          오늘 몸과 마음은 어떤가요?
+        </h2>
+
+        <p id="homeDescription">
+          약 1분 동안 상태를 기록하면 오늘의 운동과
+          식사 아이디어를 추천해 드립니다.
+        </p>
+
+        <div class="button-row">
+          <button
+            type="button"
+            class="button"
+            id="startCheckButton"
+          >
+            오늘 체크인 시작
+          </button>
+
+          <button
+            type="button"
+            class="secondary-button"
+            data-page="profile"
+          >
+            건강 프로필 설정
+          </button>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="card">
+          <span class="eyebrow">
+            YESTERDAY FOLLOW-UP
+          </span>
+
+          <h3>하루결의 이어지는 질문</h3>
+
+          <div
+            class="callout"
+            id="followupMessage"
+          >
+            아직 이전 기록이 없습니다.
+          </div>
+
+          <h3 class="section-title">
+            최근 기록
+          </h3>
+
+          <div
+            class="record-list"
+            id="recentRecordList"
+          ></div>
+        </div>
+
+        <div class="card">
+          <span class="eyebrow">
+            HEALTH SNAPSHOT
+          </span>
+
+          <div class="score-ring">
+            <div>
+              <strong id="homeScore">--</strong>
+              <span>최근 건강 점수</span>
+            </div>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat">
+              <strong id="totalRecordCount">
+                0
+              </strong>
+              <span>총 체크인</span>
+            </div>
+
+            <div class="stat">
+              <strong id="averageScore">
+                --
+              </strong>
+              <span>평균 점수</span>
+            </div>
+
+            <div class="stat">
+              <strong id="streakCount">
+                0
+              </strong>
+              <span>연속 일수</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section
+      class="page"
+      id="pageProfile"
+    >
+      <div class="section-heading">
+        <span class="eyebrow">
+          HEALTH PROFILE
+        </span>
+
+        <h2>내 건강 프로필</h2>
+
+        <p>
+          나이, 체중, 운동 경험과 알레르기를 추천에
+          반영합니다.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="profile-grid">
+          <label class="field">
+            닉네임
+
+            <input
+              id="profileName"
+              type="text"
+              placeholder="예: 지승"
+            >
+          </label>
+
+          <label class="field">
+            나이
+
+            <input
+              id="profileAge"
+              type="number"
+              min="10"
+              max="100"
+              placeholder="예: 21"
+            >
+          </label>
+
+          <label class="field">
+            키(cm)
+
+            <input
+              id="profileHeight"
+              type="number"
+              min="100"
+              max="230"
+              placeholder="예: 175"
+            >
+          </label>
+
+          <label class="field">
+            몸무게(kg)
+
+            <input
+              id="profileWeight"
+              type="number"
+              min="25"
+              max="250"
+              placeholder="예: 70"
+            >
+          </label>
+
+          <label class="field">
+            운동 경험
+
+            <select id="profileExerciseLevel">
+              <option value="none">
+                거의 하지 않음
+              </option>
+
+              <option value="beginner">
+                초보
+              </option>
+
+              <option value="intermediate">
+                중급
+              </option>
+
+              <option value="advanced">
+                숙련
+              </option>
+            </select>
+          </label>
+
+          <label class="field">
+            생활 패턴
+
+            <select id="profileLifestyle">
+              <option value="student">
+                학생
+              </option>
+
+              <option value="desk">
+                장시간 앉아서 생활
+              </option>
+
+              <option value="active">
+                활동량이 많은 생활
+              </option>
+
+              <option value="other">
+                기타
+              </option>
+            </select>
+          </label>
+
+          <div class="field full">
+            음식 알레르기 복수 선택
+
+            <div
+              class="check-grid"
+              id="allergyOptions"
+            ></div>
+          </div>
+
+          <label class="field full">
+            기저질환 또는 운동 제한 사항
+
+            <textarea
+              id="profileConditions"
+              placeholder="예: 무릎 관절염, 천식. 특별한 사항이 없으면 비워두세요."
+            ></textarea>
+          </label>
+        </div>
+
+        <button
+          type="button"
+          class="button full"
+          id="saveProfileButton"
+          style="margin-top: 20px;"
+        >
+          프로필 저장
+        </button>
+      </div>
+    </section>
+
+    <section
+      class="page"
+      id="pageSurvey"
+    >
+      <div class="card survey-card">
+        <div class="progress">
+          <div
+            class="progress-bar"
+            id="progressBar"
+          ></div>
+        </div>
+
+        <div
+          class="step-text"
+          id="stepText"
+        ></div>
+
+        <h2
+          class="question-title"
+          id="questionTitle"
+        ></h2>
+
+        <div id="questionBody"></div>
+
+        <div class="survey-actions">
+          <button
+            type="button"
+            class="secondary-button"
+            id="surveyBackButton"
+          >
+            이전
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section
+      class="page"
+      id="pageResult"
+    >
+      <div class="section-heading">
+        <span class="eyebrow">
+          PERSONALIZED DAILY PLAN
+        </span>
+
+        <h2>오늘의 맞춤 추천</h2>
+
+        <p>
+          프로필과 오늘의 체크인을 함께 반영했습니다.
+        </p>
+      </div>
+
+      <div class="results-layout">
+        <div class="card">
+          <span class="eyebrow">
+            DAILY SCORE
+          </span>
+
+          <div class="score-ring">
+            <div>
+              <strong id="resultScore">
+                0
+              </strong>
+              <span>오늘의 건강 점수</span>
+            </div>
+          </div>
+
+          <div
+            class="callout"
+            id="resultSummary"
+          ></div>
+
+          <div
+            class="ai-note"
+            id="aiNote"
+          ></div>
+        </div>
+
+        <div>
+          <div class="card">
+            <h2>🏃 추천 운동</h2>
+
+            <div
+              class="result-grid"
+              id="exerciseResultList"
+            ></div>
+          </div>
+
+          <div
+            class="card"
+            style="margin-top: 16px;"
+          >
+            <h2>🥗 추천 음식</h2>
+
+            <div
+              class="result-grid"
+              id="foodResultList"
+            ></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="safety">
+        이 앱은 일반적인 건강 습관을 돕기 위한
+        프로토타입이며 의료 진단이나 치료를 제공하지
+        않습니다. 갑작스럽거나 심한 통증, 가슴 통증,
+        호흡곤란, 마비, 심한 저림 또는 외상 후 심한
+        부기가 있으면 운동을 중단하고 의료기관에
+        문의하세요. 음식은 실제 제품의 원재료와
+        교차접촉 표시를 반드시 확인하세요.
+      </div>
+
+      <div
+        class="button-row"
+        style="margin-top: 16px;"
+      >
+        <button
+          type="button"
+          class="button"
+          data-page="home"
+        >
+          홈으로
+        </button>
+
+        <button
+          type="button"
+          class="secondary-button"
+          id="redoCheckButton"
+        >
+          다시 체크인
+        </button>
+      </div>
+    </section>
+
+    <section
+      class="page"
+      id="pageDiary"
+    >
+      <div class="section-heading">
+        <span class="eyebrow">
+          HEALTH DIARY
+        </span>
+
+        <h2>건강 일기</h2>
+
+        <p>
+          체크인한 날짜별 상태와 추천 결과를 확인합니다.
+        </p>
+      </div>
+
+      <div class="card">
+        <div
+          class="record-list"
+          id="diaryList"
+        ></div>
+
+        <button
+          type="button"
+          class="danger-button"
+          id="clearRecordsButton"
+          style="margin-top: 18px;"
+        >
+          모든 기록 삭제
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button
+      type="button"
+      class="nav-button active"
+      data-page="home"
+    >
+      <span>⌂</span>
+      오늘
+    </button>
+
+    <button
+      type="button"
+      class="nav-button"
+      data-page="profile"
+    >
+      <span>♙</span>
+      프로필
+    </button>
+
+    <button
+      type="button"
+      class="nav-button"
+      id="bottomCheckButton"
+    >
+      <span>✦</span>
+      체크인
+    </button>
+
+    <button
+      type="button"
+      class="nav-button"
+      data-page="diary"
+    >
+      <span>▤</span>
+      기록
+    </button>
+  </nav>
+
+  <div
+    class="toast"
+    id="toast"
+  ></div>
+
+  <script>
+    "use strict";
+
+    const PROFILE_KEY =
+      "harugyeol_profile_v1";
+
+    const RECORD_KEY =
+      "harugyeol_records_v1";
+
+    const allergyList = [
+      "우유",
+      "달걀",
+      "밀",
+      "대두",
+      "땅콩",
+      "견과류",
+      "생선",
+      "갑각류",
+      "참깨"
+    ];
+
+    const defaultProfile = {
+      name: "",
+      age: 20,
+      height: 170,
+      weight: 65,
+      exerciseLevel: "beginner",
+      lifestyle: "student",
+      allergies: [],
+      conditions: ""
+    };
+
+    const defaultAnswers = {
+      mood: "",
+      sleep: "",
+      energy: "",
+      painArea: "",
+      painSide: "",
+      symptoms: [],
+      painLevel: 0,
+      duration: "",
+      cause: "",
+      detail: "",
+      goal: ""
+    };
+
+    let profile =
+      loadStorage(
+        PROFILE_KEY,
+        defaultProfile
+      );
+
+    let records =
+      loadStorage(
+        RECORD_KEY,
+        []
+      );
+
+    let answers =
+      copyObject(defaultAnswers);
+
+    let surveyStep = 0;
+
+    const baseQuestions = [
+      {
+        key: "mood",
+        title:
+          "오늘 기분과 전반적인 컨디션은 어떤가요?",
+        type: "choice",
+        options: [
+          {
+            value: "great",
+            label: "😄 매우 좋음",
+            detail:
+              "몸이 가볍고 활동할 여유가 있어요."
+          },
+          {
+            value: "good",
+            label: "🙂 좋음",
+            detail:
+              "일상 활동을 무리 없이 할 수 있어요."
+          },
+          {
+            value: "normal",
+            label: "😐 보통",
+            detail:
+              "특별히 좋거나 나쁘지 않아요."
+          },
+          {
+            value: "bad",
+            label: "😕 좋지 않음",
+            detail:
+              "피로하거나 몸이 불편해요."
+          },
+          {
+            value: "very_tired",
+            label: "😫 매우 피곤함",
+            detail:
+              "운동보다 회복을 우선하고 싶어요."
+          }
+        ]
+      },
+      {
+        key: "sleep",
+        title:
+          "어젯밤에는 얼마나 주무셨나요?",
+        type: "choice",
+        options: [
+          {
+            value: "under3",
+            label: "3시간 이하"
+          },
+          {
+            value: "4to5",
+            label: "4~5시간"
+          },
+          {
+            value: "6to7",
+            label: "6~7시간"
+          },
+          {
+            value: "7to8",
+            label: "7~8시간"
+          },
+          {
+            value: "over8",
+            label: "8시간 이상"
+          }
+        ]
+      },
+      {
+        key: "energy",
+        title:
+          "오늘 움직일 수 있는 에너지는 어느 정도인가요?",
+        type: "choice",
+        options: [
+          {
+            value: "high",
+            label: "🔥 운동할 힘이 충분함"
+          },
+          {
+            value: "medium",
+            label: "🚶 가볍게 움직일 수 있음"
+          },
+          {
+            value: "low",
+            label: "🪑 최소한만 움직이고 싶음"
+          },
+          {
+            value: "rest",
+            label: "🛌 오늘은 쉬고 싶음"
+          }
+        ]
+      },
+      {
+        key: "painArea",
+        title:
+          "오늘 불편하거나 아픈 부위가 있나요?",
+        type: "choice",
+        options: [
+          {
+            value: "없음",
+            label: "✓ 특별히 없음"
+          },
+          {
+            value: "허리",
+            label: "허리"
+          },
+          {
+            value: "목",
+            label: "목"
+          },
+          {
+            value: "어깨",
+            label: "어깨"
+          },
+          {
+            value: "무릎",
+            label: "무릎"
+          },
+          {
+            value: "손목",
+            label: "손목"
+          },
+          {
+            value: "발목",
+            label: "발목"
+          }
+        ]
+      }
+    ];
+
+    const painQuestions = [
+      {
+        key: "painSide",
+        title:
+          "불편한 부위의 방향을 선택해 주세요.",
+        type: "choice",
+        options: [
+          {
+            value: "왼쪽",
+            label: "왼쪽"
+          },
+          {
+            value: "오른쪽",
+            label: "오른쪽"
+          },
+          {
+            value: "양쪽",
+            label: "양쪽"
+          },
+          {
+            value: "중앙",
+            label: "중앙"
+          }
+        ]
+      },
+      {
+        key: "symptoms",
+        title:
+          "어떤 느낌이나 증상이 있나요?",
+        type: "multiple",
+        options: [
+          "뻐근함",
+          "당김",
+          "찌릿함",
+          "저림",
+          "붓기",
+          "열감",
+          "움직임 제한",
+          "불안정감"
+        ]
+      },
+      {
+        key: "painLevel",
+        title:
+          "현재 통증 강도는 어느 정도인가요?",
+        type: "range"
+      },
+      {
+        key: "duration",
+        title:
+          "불편함은 언제부터 지속됐나요?",
+        type: "choice",
+        options: [
+          {
+            value: "오늘",
+            label: "오늘 시작"
+          },
+          {
+            value: "1~3일",
+            label: "1~3일"
+          },
+          {
+            value: "1주일",
+            label: "약 1주일"
+          },
+          {
+            value: "1개월 이상",
+            label: "1개월 이상"
+          }
+        ]
+      },
+      {
+        key: "cause",
+        title:
+          "불편함의 원인은 무엇이라고 생각하나요?",
+        type: "choice",
+        options: [
+          {
+            value: "장시간 앉음",
+            label: "장시간 앉음"
+          },
+          {
+            value: "컴퓨터·스마트폰",
+            label: "컴퓨터·스마트폰"
+          },
+          {
+            value: "운동",
+            label: "운동"
+          },
+          {
+            value: "넘어짐·부딪힘",
+            label: "넘어짐·부딪힘"
+          },
+          {
+            value: "원인 모름",
+            label: "원인을 모르겠음"
+          }
+        ]
+      },
+      {
+        key: "detail",
+        title:
+          "통증이나 불편함을 자세히 적어주세요.",
+        type: "textarea"
+      }
+    ];
+
+    const finalQuestion = {
+      key: "goal",
+      title:
+        "오늘 가장 원하는 건강 목표는 무엇인가요?",
+      type: "choice",
+      options: [
+        {
+          value: "통증완화",
+          label: "🧘 통증 완화"
+        },
+        {
+          value: "근력향상",
+          label: "💪 근력 향상"
+        },
+        {
+          value: "체력향상",
+          label: "🏃 체력 향상"
+        },
+        {
+          value: "체중관리",
+          label: "⚖ 체중 관리"
+        },
+        {
+          value: "피로회복",
+          label: "😴 피로 회복"
+        },
+        {
+          value: "건강유지",
+          label: "♥ 건강 유지"
+        }
+      ]
+    };
+
+    const exerciseDatabase = [
+      {
+        id: "general_walk",
+        name: "가벼운 평지 걷기",
+        bodyPart: "없음",
+        difficulty: "easy",
+        minutes: 10,
+        maxPain: 6,
+        seniorSafe: true,
+        obesitySafe: true,
+        goals: [
+          "체력향상",
+          "체중관리",
+          "피로회복",
+          "건강유지"
+        ],
+        symptoms: [
+          "뻐근함"
+        ],
+        reason:
+          "전신을 부담 없이 움직이며 활동량을 늘릴 수 있습니다.",
+        description:
+          "대화가 가능한 속도로 평지를 걷습니다.",
+        steps: [
+          "편안한 운동화를 착용합니다.",
+          "처음 2분은 천천히 걷습니다.",
+          "시선을 정면에 두고 자연스럽게 걷습니다.",
+          "통증이 증가하면 즉시 속도를 낮춥니다."
+        ],
+        warnings: [
+          "통증이 증가하면 중단하세요.",
+          "미끄럽거나 경사진 길을 피하세요."
+        ],
+        youtube:
+          "https://www.youtube.com/results?search_query=초보자+평지+걷기+운동"
+      },
+      {
+        id: "general_stretch",
+        name: "전신 이완 스트레칭",
+        bodyPart: "없음",
+        difficulty: "easy",
+        minutes: 6,
+        maxPain: 8,
+        seniorSafe: true,
+        obesitySafe: true,
+        goals: [
+          "피로회복",
+          "건강유지",
+          "통증완화"
+        ],
+        symptoms: [
+          "뻐근함",
+          "당김"
+        ],
+        reason:
+          "목, 어깨, 허리와 하체를 부드럽게 풀어줍니다.",
+        description:
+          "반동 없이 각 부위를 천천히 늘리는 스트레칭입니다.",
+        steps: [
+          "어깨를 천천히 돌립니다.",
+          "양팔을 위로 뻗습니다.",
+          "옆구리와 종아리를 천천히 늘립니다.",
+          "각 자세를 10~15초 유지합니다."
+        ],
+        warnings: [
+          "반동을 사용하지 마세요.",
+          "통증이 아닌 가벼운 당김까지만 진행하세요."
+        ],
+        youtube:
+          "https://www.youtube.com/results?search_query=초보자+전신+스트레칭"
+      },
+      {
+        id: "back_001",
+        name: "골반 기울이기",
+        bodyPart: "허리",
+        difficulty: "easy",
+        minutes: 5,
+        maxPain: 6,
+        seniorSafe: true,
+        obesitySafe: true,
+        goals: [
+          "통증완화",
+          "피로회복",
+          "건강유지"
+        ],
+        symptoms: [
+          "뻐근함",
+          "당김"
+        ],
+        reason:
+          "허리 주변 긴장을 낮추고 몸통 안정성을 가볍게 활성화합니다.",
+        description:
+          "누운 자세에서 허리를 바닥 방향으로 부드럽게 눌러줍니다.",
+        steps: [
+          "등을 대고 누워 무릎을 세웁니다.",
+          "배에 가볍게 힘을 줍니다.",
+          "허리를 바닥 방향으로 천천히 누릅니다.",
+          "5초 유지 후 힘을 풉니다.",
+          "8~10회 반복합니다."
+        ],
+        warnings: [
+          "허리를 강하게 누르지 마세요.",
+          "찌릿한 통증이 생기면 중단하세요."
+        ],
+        youtube:
+          "https://www.youtube.com/results?search_query=골반+기울이기+허리+운동"
+      },
+      {
+        id: "back_002",
+        name: "무릎 당기기 스트레칭",
+        bodyPart: "허리",
+        difficulty: "easy",
+        minutes: 5,
+        maxPain: 6,
+        seniorSafe: true,
+        obesitySafe: true,
+        goals: [
+          "통증완화",
+          "피로회복"
+        ],
+        symptoms: [
+          "뻐근함",
+          "당김"
+        ],
+        reason:
+          "허리 아래쪽과 엉덩이 주변의 긴장을 줄이는 데 도움이 됩니다.",
+        description:
+          "한쪽 무릎을 가슴 방향으로 천천히 당깁니다.",
+        steps: [
+          "편하게 눕습니다.",
+          "한쪽 무릎을 양손으로 잡습니다.",
+          "가슴 방향으로 천천히 당깁니다.",
+          "15초 유지합니다.",
+          "반대쪽도 반복합니다."
+        ],
+        warnings: [
+          "무릎을 억지로 당기지 마세요.",
+          "저림이 증가하면 중단하세요."
+        ],
+        youtube:
+          "https://www.youtube.com/results?search_query=무릎+당기기+허리+스트레칭"
+      },
+      {
+        id: "back_003",
+        name: "복식호흡",
+        bodyPart: "허리",
+        difficulty: "very_easy",
+        minutes: 3,
+        maxPain: 10,
+        seniorSafe: true,
+        obesitySafe: true,
+        goals: [
+          "통증완화",
+          "피로회복",
+          "건강유지"
+        ],
+        symptoms: [
+          "뻐근함",
+          "당김"
+        ],
+        reason:
+          "허리와 몸통 주변의 과도한 긴장을 줄이는 데 도움이 됩니다.",
+        description:
+          "배를 이용해 천천히 호흡합니다.",
+        steps: [
+          "편하게 앉거나 눕습니다.",
+          "한 손을 배 위에 올립니다.",
+          "코로 4초 동안 들이쉽니다.",
+          "입으로 6초 동안 내쉽니다.",
+          "5~10회 반복합니다."
+        ],
+        warnings: [
+          "어지러우면 중단하세요.",
+          "숨을 억지로 오래 참지 마세요."
+        ],
+        youtube:
+          "https://www.youtube.com/results?search_query=복식호흡+운동+방법"
+      },
+      {
+        id: "neck_001",
+        name: "턱 당기기",
+        bodyPart: "목",
+        difficulty: "easy",
+        minutes: 5,
+        maxPain: 6,
+        seniorSafe: true,
+        obesitySafe: true,
+        goals: [
+          "통증완화",
+          "건강유지"
+        ],
+        symptoms: [
+          "뻐근함",
+          "당김",
+          "움직임 제한"
+        ],
+        reason:
+          "머리가 앞으로 나온 자세를 완화하는 데 도움을 줍니다.",
+        description:
+          "턱을 아래가 아닌 뒤쪽으로 부드럽게 당깁니다.",
+        steps: [
+          "등을 펴고 앉습니다.",
+          "시선을 정면에 둡니다.",
+          "턱을 뒤로 가볍게 당깁니다.",
+          "5초 유지합니다.",
+          "8~10회 반복합니다."
+        ],
+        warnings: [
+          "턱을 아래로 강하게 숙이지 마세요.",
+          "두통이나 어지러움이 생기면 중단하세요."
+        ],
+        youtube:
+          "https://www.youtube.com/results?search_query=턱+당기기+목+운동"
+      },
+      {
+        id: "neck_002",
+        name: "목 측면 스트레칭",
+        bodyPart: "목",
+        difficulty: "easy",
+        minutes: 4,
+        maxPain: 5,
+        seniorSafe: true,
+        obesitySafe: true,
+        goals: [
+          "통증완화",
+          "피로회복"
+        ],
+        symptoms: [
+          "뻐근함",
+          "당김"
+        ],
+        reason:
+          "목 옆쪽 근육의 긴장을 완화합니다.",
+        description:
+          "귀를 어깨 방향으로 천천히 기울입니다.",
+        steps: [
+          "등을 곧게 펴고 앉습니다.",
+          "한 손으로 의자를 가볍게 잡습니다.",
+          "고개를 반대 방향으로 기울입니다.",
+          "15초 유지합니다.",
+          "양쪽을 반복합니다."
+        ],
+        warnings: [
+          "머리를 강하게 누르지 마세요.",
+          "저림이 발생하면 중단하세요."
+        ],
+        youtube:
+          "https://www.youtube.com/results?search_query=목+측면+스트레칭"
+      },
+      {
+        id: "shoulder_001",
+        name: "어깨 원 돌리기",
+        bodyPart: "어깨",
+        difficulty: "easy",
+        minutes: 3,
+        maxPain: 7,
+        seniorSafe: true,
+        obesitySafe: true,
+        goals: [
+          "통증완화",
+          "피로회복",
+          "건강유지"
+        ],
+        symptoms: [
+          "뻐근함",
+          "움직임 제한"
+        ],
+        reason:
+          "어깨 주변을 부드럽게 움직여 결림을 줄입니다.",
+        description:
+          "어깨로 작은 원부터 천천히 그립니다.",
+        steps: [
+          "양팔에 힘을 뺍니다.",
+          "어깨를 앞쪽으로 10회 돌립니다.",
+          "뒤쪽으로 10회 돌립니다.",
+          "통증이 없는 범위에서 원을 조금 키웁니다."
+        ],
+        warnings: [
+          "반동을 사용하지 마세요.",
+          "어깨가 걸리는 느낌이 강하면 중단하세요."
+        ],
+        youtube:
+          "https://www.youtube.com/results?search_query=어깨+원+돌리기+운동"
+      },
+      {
+        id: "shoulder_002",
+        name: "견갑골 모으기",
+        bodyPart: "어깨",
+        difficulty: "easy",
+        minutes: 5,
+        maxPain: 6,
+        seniorSafe: true,
+        obesitySafe: true,
+        goals: [
+          "통증완화",
+          "근력향상",
+          "건강유지"
+        ],
+        symptoms: [
+          "뻐근함",
+          "움직임 제한"
+        ],
+        reason:
+          "등 상부 근육을 활성화해 어깨 자세를 안정시킵니다.",
+        description:
+          "양쪽 어깨뼈를 뒤로 부드럽게 모읍니다.",
+        steps: [
+          "바르게 앉거나 섭니다.",
+          "어깨를 아래로 내립니다.",
+          "어깨뼈를 뒤로 모읍니다.",
+          "5초 유지합니다.",
+          "10회 반복합니다."
+        ],
+        warnings: [
+          "어깨를 으쓱하지 마세요.",
+          "허리를 과도하게 젖히지 마세요."
+        ],
+        youtube:
+          "https://www.youtube.com/results?search_query=견갑골+모으기+운동"
+      },
+      {
+        id: "knee_001",
+        name: "쿼드셋",
+        bodyPart: "무릎",
+        difficulty: "easy",
+        minutes: 5,
+        maxPain: 7,
+        seniorSafe: true,
+        obesitySafe: true,
+        goals: [
+          "통증완화",
+          "근력향상",
+          "건강유지"
+        ],
+        symptoms: [
+          "뻐근함",
+          "불안정감"
+        ],
+        reason:
+          "무릎을 크게 움직이지 않고 허벅지 앞쪽을 활성화합니다.",
+        description:
+          "다리를 편 상태에서 무릎 뒤를 바닥 쪽으로 누릅니다.",
+        steps: [
+          "다리를 편 상태로 앉거나 눕습니다.",
+          "무릎 뒤를 바닥 방향으로 누릅니다.",
+          "허벅지 앞에 힘을 줍니다.",
+          "5초 유지합니다.",
+          "10회 반복합니다."
+        ],
+        warnings: [
+          "통증이 증가하면 힘을 줄이세요.",
+          "무릎을 과하게 누르지 마세요."
+        ],
+        youtube:
+          "https://www.youtube.com/results?search_query=쿼드셋+무릎+운동"
+      },
+      {
+        id: "knee_002",
+        name: "의자 무릎 펴기",
+        bodyPart: "무릎",
+        difficulty: "easy",
+        minutes: 5,
+        maxPain: 6,
+        seniorSafe: true,
+        obesitySafe: true,
+        goals: [
+          "근력향상",
+          "통증완화"
+        ],
+        symptoms: [
+          "뻐근함",
+          "불안정감"
+        ],
+        reason:
+          "앉은 상태에서 허벅지 근육을 안전하게 강화할 수 있습니다.",
+        description:
+          "의자에 앉아 한쪽 무릎을 천천히 폅니다.",
+        steps: [
+          "의자에 바르게 앉습니다.",
+          "한쪽 다리를 천천히 폅니다.",
+          "2초 유지합니다.",
+          "천천히 내립니다.",
+          "양쪽 8~10회 반복합니다."
+        ],
+        warnings: [
+          "다리를 빠르게 내리지 마세요.",
+          "통증 없는 범위까지만 펴세요."
+        ],
+        youtube:
+          "https://www.youtube.com/results?search_query=의자+무릎+펴기+운동"
+      },
+      {
+        id: "wrist_001",
+        name: "손목 굴곡 스트레칭",
+        bodyPart: "손목",
+        difficulty: "easy",
+        minutes: 3,
+        maxPain: 6,
+        seniorSafe: true,
+        obesitySafe: true,
+        goals: [
+          "통증완화",
+          "피로회복"
+        ],
+        symptoms: [
+          "뻐근함",
+          "당김"
+        ],
+        reason:
+          "컴퓨터와 스마트폰 사용 후 손목 앞쪽의 긴장을 줄입니다.",
+        description:
+          "손바닥을 위로 둔 상태에서 손가락을 몸쪽으로 당깁니다.",
+        steps: [
+          "팔을 앞으로 뻗습니다.",
+          "손바닥을 위로 향합니다.",
+          "반대 손으로 손가락을 잡습니다.",
+          "몸쪽으로 부드럽게 당깁니다.",
+          "15초 유지합니다."
+        ],
+        warnings: [
+          "강하게 당기지 마세요.",
+          "저림이 증가하면 중단하세요."
+        ],
+        youtube:
+          "https://www.youtube.com/results?search_query=손목+굴곡+스트레칭"
+      },
+      {
+        id: "wrist_002",
+        name: "손목 원 그리기",
+        bodyPart: "손목",
+        difficulty: "easy",
+        minutes: 2,
+        maxPain: 7,
+        seniorSafe: true,
+        obesitySafe: true,
+        goals: [
+          "피로회복",
+          "건강유지"
+        ],
+        symptoms: [
+          "뻐근함",
+          "움직임 제한"
+        ],
+        reason:
+          "손목을 작은 범위에서 부드럽게 움직입니다.",
+        description:
+          "가볍게 주먹을 쥐고 손목으로 원을 그립니다.",
+        steps: [
+          "팔꿈치를 편하게 둡니다.",
+          "주먹을 가볍게 쥡니다.",
+          "시계 방향으로 10회 돌립니다.",
+          "반대 방향으로 10회 돌립니다."
+        ],
+        warnings: [
+          "빠르게 돌리지 마세요.",
+          "찌릿함이 있으면 중단하세요."
+        ],
+        youtube:
+          "https://www.youtube.com/results?search_query=손목+회전+운동"
+      },
+      {
+        id: "ankle_001",
+        name: "발목 원 그리기",
+        bodyPart: "발목",
+        difficulty: "easy",
+        minutes: 3,
+        maxPain: 7,
+        seniorSafe: true,
+        obesitySafe: true,
+        goals: [
+          "통증완화",
+          "피로회복",
+          "건강유지"
+        ],
+        symptoms: [
+          "뻐근함",
+          "움직임 제한"
+        ],
+        reason:
+          "체중을 싣지 않고 발목 가동범위를 부드럽게 유지합니다.",
+        description:
+          "앉은 자세에서 발목으로 작은 원을 그립니다.",
+        steps: [
+          "의자에 앉습니다.",
+          "한쪽 발을 바닥에서 살짝 듭니다.",
+          "발목으로 천천히 원을 그립니다.",
+          "양 방향으로 10회씩 반복합니다."
+        ],
+        warnings: [
+          "붓기나 열감이 심하면 시행하지 마세요.",
+          "통증이 증가하면 중단하세요."
+        ],
+        youtube:
+          "https://www.youtube.com/results?search_query=발목+원+그리기+운동"
+      },
+      {
+        id: "ankle_002",
+        name: "앉아서 발끝 들기",
+        bodyPart: "발목",
+        difficulty: "easy",
+        minutes: 4,
+        maxPain: 6,
+        seniorSafe: true,
+        obesitySafe: true,
+        goals: [
+          "근력향상",
+          "통증완화"
+        ],
+        symptoms: [
+          "불안정감",
+          "뻐근함"
+        ],
+        reason:
+          "체중 부하 없이 발목 앞쪽 근육을 활성화합니다.",
+        description:
+          "뒤꿈치를 바닥에 둔 채 발끝을 들어 올립니다.",
+        steps: [
+          "의자에 앉아 양발을 바닥에 둡니다.",
+          "뒤꿈치는 바닥에 유지합니다.",
+          "발끝을 천천히 들어 올립니다.",
+          "2초 유지 후 내립니다.",
+          "12회 반복합니다."
+        ],
+        warnings: [
+          "정강이 통증이 증가하면 반복 수를 줄이세요.",
+          "빠르게 반복하지 마세요."
+        ],
+        youtube:
+          "https://www.youtube.com/results?search_query=앉아서+발끝+들기+운동"
+      }
+    ];
+
+    const foodDatabase = [
+      {
+        id: "food_001",
+        name: "닭가슴살 채소 현미밥",
+        mealType: "점심",
+        calories: 480,
+        protein: 38,
+        goals: [
+          "근력향상",
+          "체력향상",
+          "건강유지"
+        ],
+        allergens: [],
+        vegetarian: false,
+        reason:
+          "단백질과 복합 탄수화물, 채소를 함께 먹을 수 있는 균형 식사입니다."
+      },
+      {
+        id: "food_002",
+        name: "병아리콩 채소 샐러드",
+        mealType: "점심",
+        calories: 320,
+        protein: 14,
+        goals: [
+          "체중관리",
+          "건강유지"
+        ],
+        allergens: [],
+        vegetarian: true,
+        reason:
+          "식이섬유가 풍부하고 비교적 가볍게 먹을 수 있습니다."
+      },
+      {
+        id: "food_003",
+        name: "바나나와 고구마",
+        mealType: "간식",
+        calories: 240,
+        protein: 3,
+        goals: [
+          "피로회복",
+          "체력향상"
+        ],
+        allergens: [],
+        vegetarian: true,
+        reason:
+          "준비가 간단하며 활동 전후 에너지 보충에 적합합니다."
+      },
+      {
+        id: "food_004",
+        name: "두부 채소 덮밥",
+        mealType: "점심",
+        calories: 430,
+        protein: 20,
+        goals: [
+          "체중관리",
+          "건강유지"
+        ],
+        allergens: [
+          "대두"
+        ],
+        vegetarian: true,
+        reason:
+          "두부와 채소를 함께 먹는 포만감 있는 한 끼입니다."
+      },
+      {
+        id: "food_005",
+        name: "달걀 채소 토스트",
+        mealType: "아침",
+        calories: 350,
+        protein: 19,
+        goals: [
+          "근력향상",
+          "체력향상"
+        ],
+        allergens: [
+          "달걀",
+          "밀"
+        ],
+        vegetarian: true,
+        reason:
+          "단백질과 탄수화물을 간편하게 보충할 수 있습니다."
+      },
+      {
+        id: "food_006",
+        name: "연어 감자 샐러드",
+        mealType: "저녁",
+        calories: 430,
+        protein: 30,
+        goals: [
+          "근력향상",
+          "건강유지"
+        ],
+        allergens: [
+          "생선"
+        ],
+        vegetarian: false,
+        reason:
+          "단백질과 채소를 함께 구성한 든든한 식사입니다."
+      },
+      {
+        id: "food_007",
+        name: "버섯 채소죽",
+        mealType: "저녁",
+        calories: 310,
+        protein: 9,
+        goals: [
+          "피로회복",
+          "건강유지"
+        ],
+        allergens: [],
+        vegetarian: true,
+        reason:
+          "피로하거나 입맛이 적은 날 비교적 편하게 먹을 수 있습니다."
+      },
+      {
+        id: "food_008",
+        name: "그릭요거트 과일볼",
+        mealType: "아침",
+        calories: 280,
+        protein: 17,
+        goals: [
+          "체중관리",
+          "근력향상"
+        ],
+        allergens: [
+          "우유"
+        ],
+        vegetarian: true,
+        reason:
+          "간단히 먹을 수 있으며 단백질과 과일을 함께 섭취할 수 있습니다."
+      },
+      {
+        id: "food_009",
+        name: "소고기 버섯 덮밥",
+        mealType: "점심",
+        calories: 520,
+        protein: 32,
+        goals: [
+          "근력향상",
+          "체력향상"
+        ],
+        allergens: [],
+        vegetarian: false,
+        reason:
+          "활동량이 있는 날 단백질과 탄수화물을 보충하기 좋습니다."
+      },
+      {
+        id: "food_010",
+        name: "현미밥 닭고기 채소국",
+        mealType: "저녁",
+        calories: 460,
+        protein: 28,
+        goals: [
+          "피로회복",
+          "건강유지"
+        ],
+        allergens: [],
+        vegetarian: false,
+        reason:
+          "따뜻한 국물과 균형 잡힌 재료로 회복식으로 활용하기 좋습니다."
+      }
+    ];
+
+    function copyObject(value) {
+      return JSON.parse(
+        JSON.stringify(value)
+      );
+    }
+
+    function loadStorage(
+      key,
+      defaultValue
+    ) {
+      try {
+        const value =
+          localStorage.getItem(key);
+
+        if (!value) {
+          return copyObject(
+            defaultValue
+          );
+        }
+
+        return JSON.parse(value);
+      } catch (error) {
+        return copyObject(
+          defaultValue
+        );
+      }
+    }
+
+    function saveStorage(
+      key,
+      value
+    ) {
+      try {
+        localStorage.setItem(
+          key,
+          JSON.stringify(value)
+        );
+
+        return true;
+      } catch (error) {
+        showToast(
+          "브라우저 저장 기능을 사용할 수 없습니다."
+        );
+
+        return false;
+      }
+    }
+
+    function showToast(message) {
+      const toast =
+        document.getElementById(
+          "toast"
+        );
+
+      toast.textContent = message;
+      toast.classList.add("show");
+
+      clearTimeout(
+        showToast.timer
+      );
+
+      showToast.timer =
+        setTimeout(() => {
+          toast.classList.remove(
+            "show"
+          );
+        }, 2100);
+    }
+
+    function formatDate(date) {
+      return new Intl.DateTimeFormat(
+        "ko-KR",
+        {
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+          weekday: "short"
+        }
+      ).format(date);
+    }
+
+    function dateKey(date) {
+      const year =
+        date.getFullYear();
+
+      const month =
+        String(
+          date.getMonth() + 1
+        ).padStart(2, "0");
+
+      const day =
+        String(
+          date.getDate()
+        ).padStart(2, "0");
+
+      return (
+        year +
+        "-" +
+        month +
+        "-" +
+        day
+      );
+    }
+
+    function showPage(pageName) {
+      document
+        .querySelectorAll(".page")
+        .forEach((page) => {
+          page.classList.remove(
+            "active"
+          );
+        });
+
+      document
+        .getElementById(
+          "page" +
+          pageName.charAt(0)
+            .toUpperCase() +
+          pageName.slice(1)
+        )
+        .classList.add("active");
+
+      document
+        .querySelectorAll(
+          ".nav-button"
+        )
+        .forEach((button) => {
+          button.classList.toggle(
+            "active",
+            button.dataset.page ===
+              pageName
+          );
+        });
+
+      if (pageName === "home") {
+        renderHome();
+      }
+
+      if (pageName === "profile") {
+        renderProfile();
+      }
+
+      if (pageName === "diary") {
+        renderDiary();
+      }
+
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
+    }
+
+    function renderAllergyOptions() {
+      const container =
+        document.getElementById(
+          "allergyOptions"
+        );
+
+      container.innerHTML =
+        allergyList
+          .map((allergen) => {
+            const checked =
+              profile.allergies.includes(
+                allergen
+              )
+                ? "checked"
+                : "";
+
+            return `
+              <label class="check-chip">
+                <input
+                  type="checkbox"
+                  value="${allergen}"
+                  ${checked}
+                >
+                ${allergen}
+              </label>
+            `;
+          })
+          .join("");
+    }
+
+    function renderProfile() {
+      document.getElementById(
+        "profileName"
+      ).value =
+        profile.name || "";
+
+      document.getElementById(
+        "profileAge"
+      ).value =
+        profile.age || "";
+
+      document.getElementById(
+        "profileHeight"
+      ).value =
+        profile.height || "";
+
+      document.getElementById(
+        "profileWeight"
+      ).value =
+        profile.weight || "";
+
+      document.getElementById(
+        "profileExerciseLevel"
+      ).value =
+        profile.exerciseLevel ||
+        "beginner";
+
+      document.getElementById(
+        "profileLifestyle"
+      ).value =
+        profile.lifestyle ||
+        "student";
+
+      document.getElementById(
+        "profileConditions"
+      ).value =
+        profile.conditions || "";
+
+      renderAllergyOptions();
+    }
+
+    function saveProfile() {
+      const allergyValues =
+        Array.from(
+          document.querySelectorAll(
+            "#allergyOptions input:checked"
+          )
+        ).map(
+          (input) => input.value
+        );
+
+      profile = {
+        name:
+          document
+            .getElementById(
+              "profileName"
+            )
+            .value.trim(),
+
+        age:
+          Number(
+            document
+              .getElementById(
+                "profileAge"
+              )
+              .value
+          ) || 20,
+
+        height:
+          Number(
+            document
+              .getElementById(
+                "profileHeight"
+              )
+              .value
+          ) || 170,
+
+        weight:
+          Number(
+            document
+              .getElementById(
+                "profileWeight"
+              )
+              .value
+          ) || 65,
+
+        exerciseLevel:
+          document.getElementById(
+            "profileExerciseLevel"
+          ).value,
+
+        lifestyle:
+          document.getElementById(
+            "profileLifestyle"
+          ).value,
+
+        allergies:
+          allergyValues,
+
+        conditions:
+          document
+            .getElementById(
+              "profileConditions"
+            )
+            .value.trim()
+      };
+
+      saveStorage(
+        PROFILE_KEY,
+        profile
+      );
+
+      showToast(
+        "건강 프로필을 저장했습니다."
+      );
+
+      renderHome();
+    }
+
+    function getFollowupMessage() {
+      if (!records.length) {
+        return (
+          "아직 이전 기록이 없어요. " +
+          "오늘 첫 체크인을 시작해 볼까요?"
+        );
+      }
+
+      const latest = records[0];
+
+      if (
+        latest.painArea !== "없음"
+      ) {
+        return (
+          "최근 기록에서 " +
+          latest.painArea +
+          " 불편감이 " +
+          latest.painLevel +
+          "점이었어요. " +
+          "오늘은 상태가 어떤가요?"
+        );
+      }
+
+      if (
+        latest.sleep === "under3" ||
+        latest.sleep === "4to5"
+      ) {
+        return (
+          "최근 수면이 부족했어요. " +
+          "오늘 피로와 집중력은 조금 나아졌나요?"
+        );
+      }
+
+      if (
+        latest.mood === "very_tired"
+      ) {
+        return (
+          "최근 기록에는 피로가 높았어요. " +
+          "오늘은 회복됐는지 확인해 볼까요?"
+        );
+      }
+
+      return (
+        "최근 체크인보다 오늘은 " +
+        "몸과 마음에 어떤 변화가 있나요?"
+      );
+    }
+
+    function calculateStreak() {
+      if (!records.length) {
+        return 0;
+      }
+
+      const keys =
+        Array.from(
+          new Set(
+            records.map(
+              (record) =>
+                record.dateKey
+            )
+          )
+        ).sort().reverse();
+
+      let streak = 0;
+      let cursor = new Date();
+
+      for (
+        let index = 0;
+        index < keys.length;
+        index += 1
+      ) {
+        const cursorKey =
+          dateKey(cursor);
+
+        if (
+          keys.includes(cursorKey)
+        ) {
+          streak += 1;
+          cursor.setDate(
+            cursor.getDate() - 1
+          );
+        } else if (
+          index === 0
+        ) {
+          cursor.setDate(
+            cursor.getDate() - 1
+          );
+
+          if (
+            keys.includes(
+              dateKey(cursor)
+            )
+          ) {
+            streak += 1;
+            cursor.setDate(
+              cursor.getDate() - 1
+            );
+          } else {
+            break;
+          }
+        } else {
+          break;
+        }
+      }
+
+      return streak;
+    }
+
+    function renderHome() {
+      const latest =
+        records[0];
+
+      document.getElementById(
+        "followupMessage"
+      ).textContent =
+        getFollowupMessage();
+
+      document.getElementById(
+        "totalRecordCount"
+      ).textContent =
+        records.length;
+
+      document.getElementById(
+        "streakCount"
+      ).textContent =
+        calculateStreak();
+
+      if (!latest) {
+        document.getElementById(
+          "homeScore"
+        ).textContent = "--";
+
+        document.getElementById(
+          "averageScore"
+        ).textContent = "--";
+
+        document.getElementById(
+          "recentRecordList"
+        ).innerHTML = `
+          <div class="empty">
+            아직 저장된 기록이 없습니다.
+          </div>
+        `;
+
+        return;
+      }
+
+      document.getElementById(
+        "homeScore"
+      ).textContent =
+        latest.score;
+
+      const average =
+        Math.round(
+          records.reduce(
+            (
+              sum,
+              record
+            ) =>
+              sum +
+              Number(
+                record.score || 0
+              ),
+            0
+          ) / records.length
+        );
+
+      document.getElementById(
+        "averageScore"
+      ).textContent =
+        average;
+
+      document.getElementById(
+        "homeTitle"
+      ).textContent =
+        profile.name
+          ? profile.name +
+            "님, 오늘은 어떤가요?"
+          : "오늘 몸과 마음은 어떤가요?";
+
+      document.getElementById(
+        "recentRecordList"
+      ).innerHTML =
+        records
+          .slice(0, 3)
+          .map((record) => {
+            return `
+              <article class="record-item">
+                <strong>
+                  ${record.displayDate}
+                  · ${record.score}점
+                </strong>
+
+                <p>
+                  기분:
+                  ${getMoodLabel(
+                    record.mood
+                  )}
+                  · 수면:
+                  ${getSleepLabel(
+                    record.sleep
+                  )}
+                </p>
+
+                <p>
+                  통증:
+                  ${
+                    record.painArea ===
+                    "없음"
+                      ? "없음"
+                      : record.painArea +
+                        " " +
+                        record.painLevel +
+                        "점"
+                  }
+                  · 목표:
+                  ${record.goal}
+                </p>
+              </article>
+            `;
+          })
+          .join("");
+    }
+
+    function getCurrentQuestions() {
+      if (
+        answers.painArea &&
+        answers.painArea !== "없음"
+      ) {
+        return [
+          ...baseQuestions,
+          ...painQuestions,
+          finalQuestion
+        ];
+      }
+
+      return [
+        ...baseQuestions,
+        finalQuestion
+      ];
+    }
+
+    function startSurvey() {
+      answers =
+        copyObject(
+          defaultAnswers
+        );
+
+      surveyStep = 0;
+
+      showPage("survey");
+
+      renderSurveyQuestion();
+    }
+
+    function renderSurveyQuestion() {
+      const questions =
+        getCurrentQuestions();
+
+      if (
+        surveyStep >=
+        questions.length
+      ) {
+        finishSurvey();
+        return;
+      }
+
+      const question =
+        questions[surveyStep];
+
+      const progress =
+        ((surveyStep + 1) /
+          questions.length) *
+        100;
+
+      document.getElementById(
+        "progressBar"
+      ).style.width =
+        progress + "%";
+
+      document.getElementById(
+        "stepText"
+      ).textContent =
+        "질문 " +
+        (surveyStep + 1) +
+        " / " +
+        questions.length;
+
+      document.getElementById(
+        "questionTitle"
+      ).textContent =
+        question.title;
+
+      document.getElementById(
+        "surveyBackButton"
+      ).style.visibility =
+        surveyStep === 0
+          ? "hidden"
+          : "visible";
+
+      const body =
+        document.getElementById(
+          "questionBody"
+        );
+
+      if (
+        question.type === "choice"
+      ) {
+        body.innerHTML = `
+          <div class="option-grid">
+            ${question.options
+              .map((option) => {
+                return `
+                  <button
+                    type="button"
+                    class="option"
+                    data-value="${option.value}"
+                  >
+                    ${option.label}
+
+                    ${
+                      option.detail
+                        ? `
+                          <small>
+                            ${option.detail}
+                          </small>
+                        `
+                        : ""
+                    }
+                  </button>
+                `;
+              })
+              .join("")}
+          </div>
+        `;
+
+        body
+          .querySelectorAll(
+            ".option"
+          )
+          .forEach((button) => {
+            button.addEventListener(
+              "click",
+              function () {
+                answers[
+                  question.key
+                ] =
+                  this.dataset.value;
+
+                surveyStep += 1;
+                renderSurveyQuestion();
+              }
+            );
+          });
+
+        return;
+      }
+
+      if (
+        question.type === "multiple"
+      ) {
+        body.innerHTML = `
+          <div class="symptom-grid">
+            ${question.options
+              .map((option) => {
+                const selected =
+                  answers.symptoms.includes(
+                    option
+                  );
+
+                return `
+                  <button
+                    type="button"
+                    class="symptom-button ${
+                      selected
+                        ? "selected"
+                        : ""
+                    }"
+                    data-value="${option}"
+                  >
+                    ${option}
+                  </button>
+                `;
+              })
+              .join("")}
+          </div>
+
+          <button
+            type="button"
+            class="button full"
+            id="multipleNextButton"
+            style="margin-top: 20px;"
+          >
+            다음
+          </button>
+        `;
+
+        body
+          .querySelectorAll(
+            ".symptom-button"
+          )
+          .forEach((button) => {
+            button.addEventListener(
+              "click",
+              function () {
+                const value =
+                  this.dataset.value;
+
+                if (
+                  answers.symptoms.includes(
+                    value
+                  )
+                ) {
+                  answers.symptoms =
+                    answers.symptoms.filter(
+                      (item) =>
+                        item !== value
+                    );
+                } else {
+                  answers.symptoms.push(
+                    value
+                  );
+                }
+
+                this.classList.toggle(
+                  "selected"
+                );
+              }
+            );
+          });
+
+        document.getElementById(
+          "multipleNextButton"
+        ).addEventListener(
+          "click",
+          function () {
+            if (
+              answers.symptoms.length ===
+              0
+            ) {
+              showToast(
+                "증상을 하나 이상 선택해 주세요."
+              );
+              return;
+            }
+
+            surveyStep += 1;
+            renderSurveyQuestion();
+          }
+        );
+
+        return;
+      }
+
+      if (
+        question.type === "range"
+      ) {
+        const currentValue =
+          answers.painLevel || 5;
+
+        body.innerHTML = `
+          <span
+            class="range-value"
+            id="painRangeValue"
+          >
+            ${currentValue}점
+          </span>
+
+          <input
+            id="painRange"
+            type="range"
+            min="1"
+            max="10"
+            value="${currentValue}"
+          >
+
+          <button
+            type="button"
+            class="button full"
+            id="rangeNextButton"
+            style="margin-top: 23px;"
+          >
+            다음
+          </button>
+        `;
+
+        const range =
+          document.getElementById(
+            "painRange"
+          );
+
+        range.addEventListener(
+          "input",
+          function () {
+            document.getElementById(
+              "painRangeValue"
+            ).textContent =
+              this.value + "점";
+          }
+        );
+
+        document.getElementById(
+          "rangeNextButton"
+        ).addEventListener(
+          "click",
+          function () {
+            answers.painLevel =
+              Number(range.value);
+
+            surveyStep += 1;
+            renderSurveyQuestion();
+          }
+        );
+
+        return;
+      }
+
+      if (
+        question.type ===
+        "textarea"
+      ) {
+        body.innerHTML = `
+          <textarea
+            id="detailInput"
+            placeholder="예: 오래 앉아 공부하면 허리 중앙이 뻐근하고, 일어날 때 당기는 느낌이 있어요."
+          >${answers.detail}</textarea>
+
+          <button
+            type="button"
+            class="button full"
+            id="textareaNextButton"
+            style="margin-top: 16px;"
+          >
+            다음
+          </button>
+        `;
+
+        document.getElementById(
+          "textareaNextButton"
+        ).addEventListener(
+          "click",
+          function () {
+            answers.detail =
+              document
+                .getElementById(
+                  "detailInput"
+                )
+                .value.trim();
+
+            surveyStep += 1;
+            renderSurveyQuestion();
+          }
+        );
+      }
+    }
+
+    function calculateHealthScore(
+      checkin
+    ) {
+      let score = 45;
+
+      const sleepScore = {
+        under3: 2,
+        "4to5": 8,
+        "6to7": 15,
+        "7to8": 20,
+        over8: 17
+      };
+
+      const moodScore = {
+        great: 15,
+        good: 12,
+        normal: 8,
+        bad: 4,
+        very_tired: 1
+      };
+
+      const energyScore = {
+        high: 15,
+        medium: 10,
+        low: 5,
+        rest: 2
+      };
+
+      score +=
+        sleepScore[
+          checkin.sleep
+        ] || 0;
+
+      score +=
+        moodScore[
+          checkin.mood
+        ] || 0;
+
+      score +=
+        energyScore[
+          checkin.energy
+        ] || 0;
+
+      if (
+        checkin.painArea ===
+        "없음"
+      ) {
+        score += 15;
+      } else {
+        score +=
+          Math.max(
+            0,
+            12 -
+              checkin.painLevel
+          );
+      }
+
+      return Math.max(
+        0,
+        Math.min(
+          100,
+          Math.round(score)
+        )
+      );
+    }
+
+    function scoreExercise(
+      exercise,
+      checkin
+    ) {
+      let score = 0;
+
+      if (
+        checkin.painArea ===
+        "없음"
+      ) {
+        if (
+          exercise.bodyPart ===
+          "없음"
+        ) {
+          score += 45;
+        }
+      } else if (
+        exercise.bodyPart ===
+        checkin.painArea
+      ) {
+        score += 50;
+      } else {
+        return -1000;
+      }
+
+      if (
+        exercise.goals.includes(
+          checkin.goal
+        )
+      ) {
+        score += 25;
+      }
+
+      const symptomMatches =
+        exercise.symptoms.filter(
+          (symptom) =>
+            checkin.symptoms.includes(
+              symptom
+            )
+        ).length;
+
+      score +=
+        symptomMatches * 8;
+
+      if (
+        checkin.painLevel >
+        exercise.maxPain
+      ) {
+        return -1000;
+      }
+
+      if (
+        profile.age >= 65 &&
+        !exercise.seniorSafe
+      ) {
+        return -1000;
+      }
+
+      if (
+        profile.weight >= 90 &&
+        !exercise.obesitySafe
+      ) {
+        return -1000;
+      }
+
+      if (
+        profile.exerciseLevel ===
+          "none" ||
+        profile.exerciseLevel ===
+          "beginner"
+      ) {
+        if (
+          exercise.difficulty ===
+            "easy" ||
+          exercise.difficulty ===
+            "very_easy"
+        ) {
+          score += 12;
+        } else {
+          score -= 15;
+        }
+      }
+
+      if (
+        checkin.energy === "rest"
+      ) {
+        if (
+          exercise.difficulty ===
+          "very_easy"
+        ) {
+          score += 15;
+        }
+
+        if (
+          exercise.minutes > 5
+        ) {
+          score -= 15;
+        }
+      }
+
+      if (
+        checkin.painLevel >= 7 &&
+        exercise.minutes <= 5
+      ) {
+        score += 10;
+      }
+
+      return score;
+    }
+
+    function recommendExercises(
+      checkin
+    ) {
+      let candidates =
+        exerciseDatabase
+          .map((exercise) => {
+            return {
+              ...exercise,
+              score:
+                scoreExercise(
+                  exercise,
+                  checkin
+                )
+            };
+          })
+          .filter(
+            (exercise) =>
+              exercise.score > 0
+          )
+          .sort(
+            (a, b) =>
+              b.score - a.score
+          );
+
+      if (
+        candidates.length < 2
+      ) {
+        candidates =
+          exerciseDatabase
+            .filter(
+              (exercise) =>
+                exercise.bodyPart ===
+                "없음"
+            )
+            .slice(0, 2);
+      }
+
+      return candidates.slice(0, 3);
+    }
+
+    function hasAllergyConflict(
+      food
+    ) {
+      return food.allergens.some(
+        (allergen) =>
+          profile.allergies.includes(
+            allergen
+          )
+      );
+    }
+
+    function scoreFood(
+      food,
+      checkin
+    ) {
+      if (
+        hasAllergyConflict(food)
+      ) {
+        return -1000;
+      }
+
+      let score = 0;
+
+      if (
+        food.goals.includes(
+          checkin.goal
+        )
+      ) {
+        score += 50;
+      }
+
+      if (
+        checkin.goal ===
+          "근력향상" &&
+        food.protein >= 25
+      ) {
+        score += 20;
+      }
+
+      if (
+        checkin.goal ===
+          "체중관리" &&
+        food.calories <= 430
+      ) {
+        score += 20;
+      }
+
+      if (
+        checkin.goal ===
+          "피로회복" &&
+        food.calories >= 250
+      ) {
+        score += 15;
+      }
+
+      if (
+        profile.age >= 65 &&
+        food.calories <= 500
+      ) {
+        score += 5;
+      }
+
+      return score;
+    }
+
+    function recommendFoods(
+      checkin
+    ) {
+      const safeFoods =
+        foodDatabase
+          .map((food) => {
+            return {
+              ...food,
+              score:
+                scoreFood(
+                  food,
+                  checkin
+                )
+            };
+          })
+          .filter(
+            (food) =>
+              food.score >= 0
+          )
+          .sort(
+            (a, b) =>
+              b.score - a.score
+          );
+
+      return safeFoods.slice(0, 3);
+    }
+
+    function createAiNote(
+      checkin,
+      previous
+    ) {
+      if (
+        checkin.painArea !==
+          "없음" &&
+        checkin.painLevel >= 8
+      ) {
+        return (
+          "<strong>주의가 필요한 기록이에요.</strong><br>" +
+          "통증 강도가 높으므로 강한 운동보다 휴식을 우선하세요. " +
+          "통증이 지속되거나 저림, 마비, 심한 부기 또는 외상 후 통증이 있다면 의료진에게 확인하세요."
+        );
+      }
+
+      if (
+        previous &&
+        previous.painArea ===
+          checkin.painArea &&
+        checkin.painArea !== "없음"
+      ) {
+        const difference =
+          checkin.painLevel -
+          previous.painLevel;
+
+        if (difference <= -2) {
+          return (
+            "<strong>통증이 좋아지고 있어요.</strong><br>" +
+            "최근 기록보다 " +
+            checkin.painArea +
+            " 통증이 " +
+            Math.abs(difference) +
+            "점 감소했어요. 무리하지 않는 범위에서 현재 수준을 유지해 보세요."
+          );
+        }
+
+        if (difference >= 2) {
+          return (
+            "<strong>통증이 이전보다 증가했어요.</strong><br>" +
+            "오늘은 운동 강도를 낮추고 회복을 우선하세요. 갑작스러운 악화라면 전문가의 확인이 필요할 수 있어요."
+          );
+        }
+      }
+
+      if (
+        checkin.sleep ===
+          "under3" ||
+        checkin.sleep ===
+          "4to5"
+      ) {
+        return (
+          "<strong>수면 회복이 우선이에요.</strong><br>" +
+          "오늘은 고강도 운동보다 가벼운 스트레칭이나 짧은 걷기를 선택하고 취침 시간을 앞당겨 보세요."
+        );
+      }
+
+      if (
+        checkin.energy ===
+        "rest"
+      ) {
+        return (
+          "<strong>오늘은 쉬어가는 계획이 잘 맞아요.</strong><br>" +
+          "짧은 호흡 운동과 가벼운 관절 움직임만 하고 충분히 쉬어도 괜찮아요."
+        );
+      }
+
+      return (
+        "<strong>" +
+        checkin.goal +
+        " 목표에 맞춘 하루예요.</strong><br>" +
+        "추천 운동 가운데 가장 쉬운 것부터 시작하고, 불편감이 증가하면 즉시 강도를 낮추세요."
+      );
+    }
+
+    function finishSurvey() {
+      const score =
+        calculateHealthScore(
+          answers
+        );
+
+      const previous =
+        records[0] || null;
+
+      const exercises =
+        recommendExercises(
+          answers
+        );
+
+      const foods =
+        recommendFoods(
+          answers
+        );
+
+      const record = {
+        ...copyObject(answers),
+
+        score: score,
+
+        dateKey:
+          dateKey(
+            new Date()
+          ),
+
+        displayDate:
+          formatDate(
+            new Date()
+          ),
+
+        savedAt:
+          new Date().toISOString(),
+
+        recommendedExerciseIds:
+          exercises.map(
+            (exercise) =>
+              exercise.id
+          ),
+
+        recommendedFoodIds:
+          foods.map(
+            (food) => food.id
+          )
+      };
+
+      records.unshift(record);
+
+      records =
+        records.slice(0, 60);
+
+      saveStorage(
+        RECORD_KEY,
+        records
+      );
+
+      renderResult(
+        record,
+        exercises,
+        foods,
+        createAiNote(
+          record,
+          previous
+        )
+      );
+
+      showPage("result");
+
+      showToast(
+        "오늘의 체크인을 저장했습니다."
+      );
+    }
+
+    function renderResult(
+      record,
+      exercises,
+      foods,
+      note
+    ) {
+      document.getElementById(
+        "resultScore"
+      ).textContent =
+        record.score;
+
+      document.getElementById(
+        "resultSummary"
+      ).innerHTML = `
+        <strong>오늘 상태 요약</strong><br>
+        기분:
+        ${getMoodLabel(record.mood)}
+        · 수면:
+        ${getSleepLabel(record.sleep)}
+        · 통증:
+        ${
+          record.painArea === "없음"
+            ? "없음"
+            : record.painArea +
+              " " +
+              record.painLevel +
+              "점"
+        }
+        · 목표:
+        ${record.goal}
+      `;
+
+      document.getElementById(
+        "aiNote"
+      ).innerHTML = note;
+
+      document.getElementById(
+        "exerciseResultList"
+      ).innerHTML =
+        exercises
+          .map((exercise) => {
+            return `
+              <article class="result-card">
+                <h3>
+                  ${exercise.name}
+                </h3>
+
+                <p>
+                  ${exercise.description}
+                </p>
+
+                <div class="tag-row">
+                  <span class="tag">
+                    ${exercise.minutes}분
+                  </span>
+
+                  <span class="tag">
+                    ${getDifficultyLabel(
+                      exercise.difficulty
+                    )}
+                  </span>
+                </div>
+
+                <p>
+                  <strong>추천 이유</strong><br>
+                  ${exercise.reason}
+                </p>
+
+                <ul>
+                  ${exercise.steps
+                    .slice(0, 4)
+                    .map(
+                      (step) =>
+                        "<li>" +
+                        step +
+                        "</li>"
+                    )
+                    .join("")}
+                </ul>
+
+                <p>
+                  <strong>주의</strong><br>
+                  ${exercise.warnings.join(
+                    " "
+                  )}
+                </p>
+
+                <a
+                  class="result-link"
+                  href="${exercise.youtube}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  유튜브에서 방법 보기 ↗
+                </a>
+              </article>
+            `;
+          })
+          .join("");
+
+      document.getElementById(
+        "foodResultList"
+      ).innerHTML =
+        foods.length
+          ? foods
+              .map((food) => {
+                const allergyText =
+                  food.allergens.length
+                    ? food.allergens.join(
+                        ", "
+                      )
+                    : "선택한 주요 알레르기 재료 없음";
+
+                return `
+                  <article class="result-card">
+                    <h3>${food.name}</h3>
+
+                    <p>
+                      ${food.reason}
+                    </p>
+
+                    <div class="tag-row">
+                      <span class="tag">
+                        ${food.mealType}
+                      </span>
+
+                      <span class="tag">
+                        ${food.calories}kcal
+                      </span>
+
+                      <span class="tag">
+                        단백질
+                        ${food.protein}g
+                      </span>
+                    </div>
+
+                    <p>
+                      <strong>알레르기 표시</strong><br>
+                      ${allergyText}
+                    </p>
+
+                    <span class="tag safe">
+                      프로필 알레르기 필터 통과
+                    </span>
+                  </article>
+                `;
+              })
+              .join("")
+          : `
+            <div class="empty">
+              현재 알레르기 설정과 일치하는 음식이 없습니다.
+              프로필을 다시 확인해 주세요.
+            </div>
+          `;
+    }
+
+    function renderDiary() {
+      const container =
+        document.getElementById(
+          "diaryList"
+        );
+
+      if (!records.length) {
+        container.innerHTML = `
+          <div class="empty">
+            아직 저장된 건강 기록이 없습니다.
+          </div>
+        `;
+
+        return;
+      }
+
+      container.innerHTML =
+        records
+          .map((record) => {
+            return `
+              <article class="record-item">
+                <strong>
+                  ${record.displayDate}
+                  · 건강점수
+                  ${record.score}점
+                </strong>
+
+                <p>
+                  기분:
+                  ${getMoodLabel(
+                    record.mood
+                  )}
+                  · 수면:
+                  ${getSleepLabel(
+                    record.sleep
+                  )}
+                  · 에너지:
+                  ${getEnergyLabel(
+                    record.energy
+                  )}
+                </p>
+
+                <p>
+                  통증:
+                  ${
+                    record.painArea ===
+                    "없음"
+                      ? "없음"
+                      : record.painArea +
+                        " " +
+                        record.painLevel +
+                        "점 · " +
+                        (
+                          record.symptoms ||
+                          []
+                        ).join(", ")
+                  }
+                </p>
+
+                <p>
+                  목표:
+                  ${record.goal}
+                </p>
+
+                ${
+                  record.detail
+                    ? `
+                      <p>
+                        메모:
+                        ${escapeHtml(
+                          record.detail
+                        )}
+                      </p>
+                    `
+                    : ""
+                }
+              </article>
+            `;
+          })
+          .join("");
+    }
+
+    function getMoodLabel(value) {
+      return {
+        great: "매우 좋음",
+        good: "좋음",
+        normal: "보통",
+        bad: "좋지 않음",
+        very_tired: "매우 피곤함"
+      }[value] || value;
+    }
+
+    function getSleepLabel(value) {
+      return {
+        under3: "3시간 이하",
+        "4to5": "4~5시간",
+        "6to7": "6~7시간",
+        "7to8": "7~8시간",
+        over8: "8시간 이상"
+      }[value] || value;
+    }
+
+    function getEnergyLabel(value) {
+      return {
+        high: "높음",
+        medium: "보통",
+        low: "낮음",
+        rest: "휴식 필요"
+      }[value] || value;
+    }
+
+    function getDifficultyLabel(
+      value
+    ) {
+      return {
+        very_easy: "매우 쉬움",
+        easy: "쉬움",
+        medium: "보통",
+        hard: "어려움"
+      }[value] || value;
+    }
+
+    function escapeHtml(value) {
+      return String(
+        value || ""
+      ).replace(
+        /[&<>"']/g,
+        function (character) {
+          return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+          }[character];
+        }
+      );
+    }
+
+    document.getElementById(
+      "dateLabel"
+    ).textContent =
+      formatDate(
+        new Date()
+      );
+
+    document
+      .querySelectorAll(
+        "[data-page]"
+      )
+      .forEach((button) => {
+        button.addEventListener(
+          "click",
+          function () {
+            showPage(
+              this.dataset.page
+            );
+          }
+        );
+      });
+
+    document.getElementById(
+      "startCheckButton"
+    ).addEventListener(
+      "click",
+      startSurvey
+    );
+
+    document.getElementById(
+      "bottomCheckButton"
+    ).addEventListener(
+      "click",
+      startSurvey
+    );
+
+    document.getElementById(
+      "saveProfileButton"
+    ).addEventListener(
+      "click",
+      saveProfile
+    );
+
+    document.getElementById(
+      "surveyBackButton"
+    ).addEventListener(
+      "click",
+      function () {
+        if (surveyStep > 0) {
+          surveyStep -= 1;
+          renderSurveyQuestion();
+        }
+      }
+    );
+
+    document.getElementById(
+      "redoCheckButton"
+    ).addEventListener(
+      "click",
+      startSurvey
+    );
+
+    document.getElementById(
+      "clearRecordsButton"
+    ).addEventListener(
+      "click",
+      function () {
+        const confirmed =
+          window.confirm(
+            "저장된 모든 건강 기록을 삭제할까요?"
+          );
+
+        if (!confirmed) {
+          return;
+        }
+
+        records = [];
+
+        saveStorage(
+          RECORD_KEY,
+          records
+        );
+
+        renderDiary();
+        renderHome();
+
+        showToast(
+          "모든 기록을 삭제했습니다."
+        );
+      }
+    );
+
+    renderProfile();
+    renderHome();
+  </script>
+</body>
+</html>
